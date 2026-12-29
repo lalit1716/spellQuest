@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0221">
+    <link rel="shortcut icon" href="/spell_quest.png" type="image/x-icon">
+    <title>Spell Quest Neo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --gold: #ffb347;
+            --pink: #ff2e88;
+            --green: #5dffb0;
+            --red: #ff5470;
+            --bg-deep: #0b0221;
+            --panel: rgba(34, 12, 68, 0.72);
+            --panel-strong: rgba(23, 7, 51, 0.88);
+            --border: rgba(255, 110, 199, 0.34);
+            --border-bright: rgba(255, 179, 71, 0.55);
+            --text: #f7f1ff;
+            --muted: #c9b2e8;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+            color: var(--text);
+            background: #12052b;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #ffffffcc, transparent),
+                radial-gradient(1.5px 1.5px at 90px 110px, #ffd9f2aa, transparent),
+                radial-gradient(1.5px 1.5px at 150px 60px, #bfe8ffaa, transparent),
+                radial-gradient(circle at 50% 0%, #5a187a55, transparent 60%),
+                linear-gradient(180deg, #0b0221 0%, #240944 52%, #5c125c 82%, #190533 100%);
+            background-size: 180px 180px, 160px 160px, 220px 220px, 100% 100%, 100% 100%;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -50%;
+            bottom: 0;
+            width: 200%;
+            height: 36vh;
+            background-image:
+                linear-gradient(rgba(255, 46, 136, 0.28) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, rgba(255, 46, 136, 0.28) 1.5px, transparent 1.5px);
+            background-size: 46px 46px;
+            pointer-events: none;
+            transform: perspective(260px) rotateX(55deg);
+            transform-origin: bottom;
+            mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+            -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+        }
+
+        section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .mono {
+            font-family: var(--mono);
+        }
+
+        /* Brand Header */
+        .brand {
+            text-align: center;
+            padding: 6px 0 2px;
+        }
+
+        h1 {
+            font-family: var(--mono);
+            font-size: clamp(2rem, 9.5vw, 2.85rem);
+            letter-spacing: 3px;
+            font-style: italic;
+            font-weight: 900;
+            line-height: 1.05;
+            background: linear-gradient(90deg, #ffe259, #ff8a3d, #ff2e88, #ff8a3d, #ffe259);
+            background-size: 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 14px rgba(255, 46, 136, 0.55));
+            animation: flow 5s linear infinite;
+        }
+
+        .tagline {
+            font-size: 0.72rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 4px;
+            opacity: 0.85;
+        }
+
+        @keyframes flow {
+            to {
+                background-position: 200%;
+            }
+        }
+
+        h2 {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 3.5px;
+            color: #ffcf6b;
+            padding-left: 4px;
+            opacity: 0.9;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(6, 1, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        .pad {
+            padding: 14px;
+        }
+
+        /* Controls */
+        button,
+        textarea,
+        input {
+            font: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 600;
+            touch-action: manipulation;
+            padding: 11px 14px;
+            background: rgba(45, 19, 88, 0.85);
+            border: 1px solid rgba(196, 128, 255, 0.35);
+            border-radius: 14px;
+            box-shadow: 0 3px 0 rgba(10, 2, 26, 0.85);
+            transition: transform 0.1s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--border-bright);
+            box-shadow: 0 3px 0 rgba(10, 2, 26, 0.85), 0 0 16px rgba(255, 46, 136, 0.45);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(10, 2, 26, 0.85);
+        }
+
+        button:disabled {
+            opacity: 0.32;
+            cursor: not-allowed;
+        }
+
+        .neon,
+        .seg button.on {
+            background: linear-gradient(100deg, var(--gold), var(--pink));
+            color: #18042f;
+            border: 0;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 18px rgba(255, 46, 136, 0.35), 0 3px 0 #7b0d4c;
+        }
+
+        .neon:hover:not(:disabled),
+        .seg button.on:hover:not(:disabled) {
+            box-shadow: 0 6px 24px rgba(255, 46, 136, 0.55), 0 3px 0 #7b0d4c;
+        }
+
+        /* Profile / Stats Card */
+        .rank-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #rank {
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: 0.3px;
+            color: #fff4d6;
+        }
+
+        .icon-btn {
+            padding: 7px 10px;
+            border-radius: 12px;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .bar div {
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--gold), var(--pink));
+            box-shadow: 0 0 12px rgba(255, 179, 71, 0.6);
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .stat-pills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .pill {
+            background: rgba(14, 4, 34, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 7px 4px;
+            text-align: center;
+            font-family: var(--mono);
+        }
+
+        .pill b {
+            display: block;
+            font-size: 0.92rem;
+            color: #fff4d6;
+        }
+
+        .pill span {
+            display: block;
+            font-size: 0.62rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 1px;
+        }
+
+        /* Level Segmented Control */
+        .seg {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            padding: 5px;
+            background: rgba(14, 4, 34, 0.65);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .seg button {
+            padding: 9px 2px;
+            font-size: 0.78rem;
+            border-radius: 11px;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            color: var(--muted);
+        }
+
+        .seg button:hover:not(.on) {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            box-shadow: none;
+        }
+
+        .seg button.on {
+            color: #18042f;
+            box-shadow: 0 2px 10px rgba(255, 46, 136, 0.4);
+        }
+
+        /* Mission Tiles */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .tile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            padding: 12px;
+            border-radius: 16px;
+        }
+
+        .tile-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            border-radius: 12px;
+            background: rgba(255, 179, 71, 0.14);
+            border: 1px solid rgba(255, 179, 71, 0.3);
+        }
+
+        .tile-meta strong {
+            display: block;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .tile-meta small {
+            display: block;
+            font-size: 0.71rem;
+            color: var(--muted);
+            font-weight: 400;
+            margin-top: 1px;
+        }
+
+        #review {
+            padding: 13px;
+            font-size: 0.95rem;
+        }
+
+        /* Collapsible Panels (Slang & My Words) */
+        details.panel summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.92rem;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        details.panel summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .sum-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffcf6b;
+            font-size: 0.78rem;
+        }
+
+        .chev {
+            display: inline-block;
+            transition: transform 0.2s ease;
+            opacity: 0.8;
+        }
+
+        details[open] .chev {
+            transform: rotate(180deg);
+        }
+
+        textarea,
+        input[type="search"] {
+            width: 100%;
+            background: rgba(12, 3, 28, 0.85);
+            border: 1px solid rgba(255, 110, 199, 0.38);
+            border-radius: 12px;
+            padding: 10px 12px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea:focus,
+        input[type="search"]:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.16);
+        }
+
+        textarea {
+            height: 110px;
+            margin: 10px 0 8px;
+            resize: vertical;
+        }
+
+        /* Slang List */
+        .slang-controls {
+            display: flex;
+            gap: 6px;
+            margin: 12px 0 10px;
+        }
+
+        .slang-controls input {
+            flex: 1;
+        }
+
+        .slang-controls button {
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            border-radius: 12px;
+        }
+
+        .slang-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 270px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .slang-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .slang-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 110, 199, 0.4);
+            border-radius: 99px;
+        }
+
+        .slang-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(13, 4, 32, 0.65);
+            border: 1px solid rgba(255, 110, 199, 0.22);
+        }
+
+        .slang-item b {
+            color: #ffcf6b;
+            font-size: 0.95rem;
+            letter-spacing: 0.2px;
+        }
+
+        .slang-item p {
+            color: #efe4ff;
+            font-size: 0.82rem;
+            margin-top: 3px;
+            line-height: 1.38;
+            overflow-wrap: anywhere;
+        }
+
+        .slang-item small {
+            color: var(--muted);
+            font-size: 0.73rem;
+            display: block;
+            margin-top: 4px;
+            font-style: italic;
+            overflow-wrap: anywhere;
+        }
+
+        .slang-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .slang-actions button {
+            padding: 6px 9px;
+            font-size: 0.85rem;
+            border-radius: 10px;
+            line-height: 1;
+        }
+
+        /* Game Screen */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        #quit {
+            padding: 7px 11px;
+            border-radius: 11px;
+        }
+
+        .hud-pill {
+            padding: 6px 10px;
+            border-radius: 99px;
+            background: rgba(14, 4, 34, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .board {
+            padding: 20px 16px;
+            text-align: center;
+            min-height: 148px;
+            display: grid;
+            align-content: center;
+            gap: 10px;
+            background: var(--panel-strong);
+            border-color: rgba(255, 179, 71, 0.35);
+        }
+
+        #clue {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        #puzzle {
+            font-family: var(--mono);
+            font-size: clamp(1.5rem, 7.5vw, 2.35rem);
+            font-weight: 800;
+            letter-spacing: 4px;
+            overflow-wrap: anywhere;
+            color: #fff5dc;
+            text-shadow: 0 0 12px rgba(255, 179, 71, 0.7), 0 0 26px rgba(255, 46, 136, 0.6);
+        }
+
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .tools button {
+            padding: 9px 4px;
+            font-size: 0.82rem;
+            border-radius: 12px;
+        }
+
+        #answer {
+            min-height: 58px;
+            display: grid;
+            place-items: center;
+            font-family: var(--mono);
+            font-size: clamp(1.45rem, 7vw, 2.05rem);
+            font-weight: 700;
+            letter-spacing: 4px;
+            overflow-wrap: anywhere;
+            background: rgba(12, 3, 28, 0.5);
+            border-radius: 14px 14px 4px 4px;
+            border-bottom: 3px solid var(--pink);
+        }
+
+        #options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #options button {
+            font-size: 1.35rem;
+            min-width: 48px;
+        }
+
+        #options button.choice {
+            width: 100%;
+            font-size: 1.05rem;
+            padding: 13px;
+            letter-spacing: 0.6px;
+        }
+
+        #options button.right {
+            background: linear-gradient(90deg, #0a9d63, #12b87a);
+            border-color: #5dffb0;
+            color: #fff;
+        }
+
+        #options button.wrong {
+            background: linear-gradient(90deg, #b81945, #e02b5a);
+            border-color: #ff7a92;
+            color: #fff;
+        }
+
+        #feedback {
+            min-height: 54px;
+            text-align: center;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+
+        #feedback p[lang="hi"] {
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(255, 179, 71, 0.1);
+            border: 1px solid rgba(255, 179, 71, 0.24);
+            color: #ffe8b0;
+            font-size: 0.85rem;
+        }
+
+        .word {
+            font-family: var(--mono);
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            overflow-wrap: anywhere;
+            margin-top: 2px;
+        }
+
+        .word span {
+            color: var(--green);
+        }
+
+        .word span.miss {
+            color: var(--red);
+            text-decoration: underline;
+        }
+
+        .bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 5px;
+        }
+
+        .row button {
+            flex: 1;
+            max-width: 46px;
+            padding: 13px 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 10px;
+            background: rgba(45, 20, 88, 0.92);
+        }
+
+        .row button.back-key {
+            background: rgba(255, 46, 136, 0.22);
+            border-color: rgba(255, 46, 136, 0.45);
+        }
+
+        /* End Screen */
+        #end {
+            justify-content: center;
+            gap: 14px;
+        }
+
+        #end .board {
+            padding: 30px 18px;
+        }
+
+        #endText {
+            color: var(--muted);
+            font-size: 1rem;
+            margin-top: 4px;
+        }
+
+        /* Effects */
+        .shake {
+            animation: shake 0.38s;
+        }
+
+        @keyframes shake {
+            25% {
+                transform: translateX(-8px);
+            }
+
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        .spark {
+            position: fixed;
+            top: -12px;
+            width: 5px;
+            height: 16px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 9;
+            animation: fall 1.6s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(540deg);
+            }
+        }
+
+        @media (max-height: 700px) {
+            .board {
+                min-height: 100px;
+                padding: 12px;
+            }
+
+            .row button {
+                padding: 10px 0;
+            }
+
+            section {
+                gap: 8px;
+            }
+
+            .tile {
+                padding: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <section id="home">
+            <div class="brand">
+                <h1>SPELL QUEST</h1>
+                <div class="tagline">Daily Vocab &amp; Slang Trainer</div>
+            </div>
+
+            <div class="panel pad">
+                <div class="rank-row">
+                    <span id="rank"></span>
+                    <button id="sound" class="icon-btn" title="Toggle sound"></button>
+                </div>
+                <div class="bar" style="margin:10px 0 4px">
+                    <div id="xpbar"></div>
+                </div>
+                <div class="stat-pills" id="record"></div>
+            </div>
+
+            <h2>LEVEL</h2>
+            <div class="seg">
+                <button data-level="easy" class="on">Easy</button>
+                <button data-level="medium">Medium</button>
+                <button data-level="hard">Hard</button>
+                <button data-level="new">Latest</button>
+                <button data-level="mine">Mine</button>
+            </div>
+
+            <h2>MISSIONS</h2>
+            <div class="grid" id="menu"></div>
+
+            <button class="neon" id="review">📕 Fix my mistakes</button>
+
+            <details class="panel pad" id="slangPanel">
+                <summary>
+                    <span>🔥 Latest Words &amp; Slang</span>
+                    <span class="sum-right"><span id="slangCount" class="mono">0</span><span
+                            class="chev">▾</span></span>
+                </summary>
+                <div class="slang-controls">
+                    <input type="search" id="slangSearch" placeholder="Search any slang term via API...">
+                    <button id="slangRefresh" title="Fetch fresh slang from API">↻</button>
+                    <button id="slangShuffle" title="Shuffle">🔀</button>
+                </div>
+                <div class="slang-list" id="slangList"></div>
+            </details>
+
+            <details class="panel pad">
+                <summary>
+                    <span>➕ My Words</span>
+                    <span class="sum-right"><span class="chev">▾</span></span>
+                </summary>
+                <textarea id="custom"
+                    placeholder="One per line:&#10;queue = a waiting line&#10;island = land with water around"></textarea>
+                <button id="saveWords">Save words</button> <span id="saved"></span>
+            </details>
+        </section>
+
+        <section id="game" class="hidden">
+            <div class="stats mono">
+                <button id="quit" title="Back to home">✕</button>
+                <span id="hearts" class="hud-pill"></span>
+                <span id="count" class="hud-pill"></span>
+                <span id="score" class="hud-pill"></span>
+            </div>
+            <div class="bar">
+                <div id="progress"></div>
+            </div>
+            <div class="board panel" id="board">
+                <p id="clue"></p>
+                <div id="puzzle"></div>
+            </div>
+            <div class="tools">
+                <button id="hear">🔊 Hear</button><button id="slow">🐢 Slow</button>
+                <button id="peek">👁 Peek</button><button id="hint">💡 Hint</button>
+            </div>
+            <div id="answer"></div>
+            <div id="options"></div>
+            <div id="feedback" aria-live="polite"></div>
+            <div class="bottom"><button class="neon" id="main"></button>
+                <div id="keys"></div>
+            </div>
+        </section>
+
+        <section id="end" class="hidden center">
+            <div class="board panel">
+                <h1 id="endTitle"></h1>
+                <p id="endText"></p>
+            </div>
+            <button class="neon" id="replay">Play again</button>
+            <button id="again">Home</button>
+        </section>
+    </main>
+
+    <script>
+        // No hardcoded words — all word pools and slang are loaded strictly from APIs and cached locally
+        const WORDS = { easy: [], medium: [], hard: [], new: [] };
+        let SLANG = [];
+
+        const MODES = {
+            learn: ["📖", "Learn", "See, then type"], practice: ["✏️", "Practice", "No hearts"],
+            listen: ["🎧", "Listen", "Spell what you hear"], missing: ["🧩", "Missing", "Fill the gaps"],
+            scramble: ["🔀", "Scramble", "Fix mixed letters"], choose: ["🎯", "Pick It", "Find the right one"],
+            tap: ["🧱", "Tap Tiles", "Build the word"], hang: ["🛰️", "Word Hacker", "Guess letters"],
+            rush: ["⚡", "Speed Rush", "60 seconds"]
+        };
+        const RANKS = ["Rookie", "Cadet", "Pilot", "Captain", "Commander", "Legend"];
+        const COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000; // 3 days before a practiced word can repeat
+
+        const $ = id => document.getElementById(id);
+        const parse = s => { const [word, meaning, ...wrong] = s.split("|"); return { word, meaning, wrong }; };
+        function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
+        function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
+
+        const mistakes = load("sq_mistakes", {});
+        const seen = load("sq_seen", {});
+        const lastSeen = load("sq_last_seen", {});
+        const data = load("sq_data", { xp: 0, tries: 0, right: 0, days: 0, last: "", sound: true, custom: "" });
+        let best = load("sq_best", 0), rushBest = load("sq_rush", 0);
+        let level = "easy", mode, onlyMistakes, list, i, score, lives, correct, streak;
+        let current, phase, typed, used, guessed, energy, failed, retry, hints, timer, clock, time, audio;
+        let slangView = [], slangBusy = false;
+
+        const isStudy = () => mode === "learn" || mode === "practice";
+        const isPick = () => mode === "choose" || mode === "rush";
+
+        function shuffle(a) {
+            a = [...a];
+            for (let x = a.length - 1; x > 0; x--) {
+                const y = Math.floor(Math.random() * (x + 1));
+                [a[x], a[y]] = [a[y], a[x]];
+            }
+            return a;
+        }
+
+        function fakes(w) {
+            const out = new Set();
+            for (let x = 1; x < w.length; x++) {
+                out.add(w.slice(0, x) + w.slice(x + 1));
+                out.add(w.slice(0, x) + w[x] + w.slice(x));
+                out.add(w.slice(0, x - 1) + w[x] + w[x - 1] + w.slice(x + 1));
+            }
+            out.delete(w);
+            return shuffle([...out]).slice(0, 2);
+        }
+
+        function myWords() {
+            return data.custom.split("\n").map(line => {
+                const [word, ...rest] = line.split("=");
+                return { word: word.trim(), meaning: rest.join("=").trim() || "your word" };
+            }).filter(w => /^[a-z]{3,20}$/i.test(w.word)).map(w => ({ ...w, wrong: fakes(w.word) }));
+        }
+        const wordsFor = l => l === "mine" ? myWords() : WORDS[l].map(parse);
+
+        function pickFreshPool(pool) {
+            const now = Date.now();
+            const fresh = [];
+            const cooling = [];
+            for (const w of shuffle(pool)) {
+                const last = lastSeen[w.word] || 0;
+                if (!last || now - last >= COOLDOWN_MS) fresh.push(w);
+                else cooling.push(w);
+            }
+            fresh.sort((a, b) => (seen[a.word] || 0) - (seen[b.word] || 0));
+            cooling.sort((a, b) => (lastSeen[a.word] || 0) - (lastSeen[b.word] || 0));
+            return [...fresh, ...cooling];
+        }
+
+        function show(screen) {
+            ["home", "game", "end"].forEach(id => $(id).classList.toggle("hidden", id !== screen));
+            window.scrollTo(0, 0);
+            if (screen !== "home") return;
+            const n = Object.keys(mistakes).length;
+            const yesterday = new Date(Date.now() - 864e5).toDateString();
+            const days = [new Date().toDateString(), yesterday].includes(data.last) ? data.days : 0;
+            const acc = data.tries ? Math.round(data.right / data.tries * 100) : 0;
+            $("rank").textContent = `🚀 ${RANKS[Math.min(Math.floor(data.xp / 200), 5)]} • ${data.xp} XP`;
+            $("xpbar").style.width = data.xp >= 1000 ? "100%" : `${data.xp % 200 / 2}%`;
+            $("record").innerHTML = `
+    <div class="pill"><b>🔥 ${days}</b><span>Days</span></div>
+    <div class="pill"><b>🎯 ${acc}%</b><span>Accuracy</span></div>
+    <div class="pill"><b>🏆 ${best}</b><span>Best</span></div>
+    <div class="pill"><b>⚡ ${rushBest}</b><span>Rush</span></div>
+  `;
+            $("sound").textContent = data.sound ? "🔔" : "🔕";
+            $("review").textContent = `📕 Fix my mistakes (${n})`;
+            $("review").disabled = !n;
+        }
+
+        function speakText(text, rate = 0.85) {
+            if (!("speechSynthesis" in window)) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-IN";
+            u.rate = rate;
+            speechSynthesis.speak(u);
+        }
+
+        function speak(rate = 0.8) { speakText(current.word, rate); }
+
+        async function shareSlang(item, btn) {
+            const text = `${item.term} — ${item.meaning}` + (item.ex ? `\n"${item.ex}"` : "") + "\n\n(via Spell Quest By Lalit)";
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: item.term, text });
+                } else if (navigator.clipboard) {
+                    await navigator.clipboard.writeText(text);
+                    const orig = btn.textContent;
+                    btn.textContent = "✅";
+                    setTimeout(() => { btn.textContent = orig; }, 1200);
+                } else {
+                    prompt("Copy this slang to share:", text);
+                }
+            } catch (err) {
+                if (err && err.name !== "AbortError") {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        const orig = btn.textContent;
+                        btn.textContent = "✅";
+                        setTimeout(() => { btn.textContent = orig; }, 1200);
+                    } catch { }
+                }
+            }
+        }
+
+        function renderSlang(msg) {
+            const listEl = $("slangList");
+            listEl.replaceChildren();
+            if (msg) {
+                const p = document.createElement("p");
+                p.className = "center";
+                p.style.cssText = "color:#d3b8ff;padding:10px 0;font-size:.86rem";
+                p.textContent = msg;
+                listEl.append(p);
+                return;
+            }
+            $("slangCount").textContent = String(slangView.length);
+            if (!slangView.length) {
+                const empty = document.createElement("p");
+                empty.className = "center";
+                empty.style.cssText = "color:#d3b8ff;padding:10px 0;font-size:.86rem";
+                empty.textContent = "No slang loaded yet. Tap ↻ to fetch from API.";
+                listEl.append(empty);
+                return;
+            }
+            slangView.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "slang-item";
+                const info = document.createElement("div");
+                const term = document.createElement("b");
+                term.textContent = item.term;
+                const meaning = document.createElement("p");
+                meaning.textContent = item.meaning;
+                info.append(term, meaning);
+                if (item.ex) {
+                    const ex = document.createElement("small");
+                    ex.textContent = `"${item.ex}"`;
+                    info.append(ex);
+                }
+                const actions = document.createElement("div");
+                actions.className = "slang-actions";
+                const hearBtn = button("🔊", () => speakText(item.term, 0.85));
+                hearBtn.title = "Listen";
+                const shareBtn = button("📤", () => shareSlang(item, shareBtn));
+                shareBtn.title = "Share";
+                actions.append(hearBtn, shareBtn);
+                row.append(info, actions);
+                listEl.append(row);
+            });
+        }
+
+        function beep(good) {
+            if (!data.sound) return;
+            try {
+                audio ||= new (window.AudioContext || window.webkitAudioContext)();
+                const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+                o.type = good ? "triangle" : "sawtooth";
+                o.frequency.setValueAtTime(good ? 520 : 220, t);
+                o.frequency.exponentialRampToValueAtTime(good ? 1040 : 90, t + 0.2);
+                g.gain.setValueAtTime(0.1, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                o.connect(g).connect(audio.destination);
+                o.start(t);
+                o.stop(t + 0.25);
+            } catch { }
+        }
+
+        function stop() { clearTimeout(timer); clearInterval(clock); }
+
+        async function start(m, review = false) {
+            if (!review && level !== "mine" && WORDS[level].length < 5) {
+                alert("Fetching words from the API... please wait a moment and try again.");
+                fetchWords(level).catch(() => { });
+                return;
+            }
+            const pool = review
+                ? [...new Map(["easy", "medium", "hard", "new", "mine"].flatMap(wordsFor).map(w => [w.word, w])).values()].filter(w => mistakes[w.word])
+                : wordsFor(level);
+            if (!pool.length) return alert(level === "mine" ? "No words here yet. Add some in My Words." : "Still loading words from the API. Check your connection and try again.");
+            stop();
+            mode = m;
+            onlyMistakes = review;
+            list = review ? shuffle(pool) : pickFreshPool(pool);
+            if (mode !== "rush") list = list.slice(0, 10);
+            i = score = correct = streak = 0;
+            lives = 3;
+            time = 60;
+            show("game");
+            newWord();
+            if (mode === "rush") clock = setInterval(() => {
+                time--;
+                if (time <= 0) finish(); else draw();
+            }, 1000);
+        }
+
+        function newWord() {
+            if (mode !== "rush" && (i >= list.length || lives === 0)) return finish();
+            current = list[i % list.length];
+            seen[current.word] = (seen[current.word] || 0) + 1;
+            lastSeen[current.word] = Date.now();
+            store("sq_seen", seen);
+            store("sq_last_seen", lastSeen);
+            failed = false;
+            attempt();
+        }
+
+        function puzzle() {
+            const w = current.word.toLowerCase();
+            if (mode === "scramble") {
+                let s = w;
+                for (let n = 0; n < 20 && s === w; n++) s = shuffle([...w]).join("");
+                return s;
+            }
+            if (mode === "missing") {
+                const gaps = new Set(shuffle([...w].map((_, x) => x)).slice(0, Math.ceil(w.length * 0.35)));
+                return [...w].map((c, x) => gaps.has(x) ? "_" : c).join("");
+            }
+            if (mode === "hang") return [...w].map(c => guessed.has(c) ? c : "_").join(" ");
+            if (mode === "learn") return current.word;
+            if (isPick()) return "Which is correct?";
+            return mode === "tap" ? "Build it" : "• • •";
+        }
+
+        function button(text, click) {
+            const b = document.createElement("button");
+            b.textContent = text;
+            b.onclick = click;
+            return b;
+        }
+
+        function attempt() {
+            clearTimeout(timer);
+            typed = "";
+            used = [];
+            guessed = new Set();
+            energy = 6;
+            hints = 0;
+            retry = false;
+            phase = mode === "learn" ? "study" : "answer";
+            $("clue").textContent = current.meaning;
+            $("puzzle").textContent = puzzle();
+            $("feedback").textContent = "";
+            $("options").replaceChildren();
+            if (isPick()) {
+                shuffle([current.word, ...current.wrong]).forEach(text => {
+                    const b = button(text, () => judge(text, b));
+                    b.className = "choice";
+                    $("options").append(b);
+                });
+            }
+            if (mode === "tap") {
+                shuffle([...current.word.toLowerCase()]).forEach(letter => {
+                    const b = button(letter, () => {
+                        if (phase !== "answer") return;
+                        typed += letter;
+                        used.push(b);
+                        b.disabled = true;
+                        draw();
+                    });
+                    $("options").append(b);
+                });
+                $("options").append(button("⌫", () => press("⌫")));
+            }
+            draw();
+            if (["learn", "listen", "practice"].includes(mode)) speak();
+        }
+
+        function draw() {
+            const answering = phase === "answer";
+            const noCheck = isPick() || mode === "hang";
+            $("answer").textContent = typed;
+            $("answer").classList.toggle("hidden", noCheck || phase === "study");
+            $("keys").classList.toggle("hidden", !answering || isPick() || mode === "tap");
+            $("keys").querySelectorAll("button").forEach(b =>
+                b.disabled = mode === "hang" && (guessed.has(b.textContent) || b.textContent === "⌫"));
+            const hideSound = answering && (isPick() || mode === "hang");
+            $("hear").classList.toggle("hidden", hideSound);
+            $("slow").classList.toggle("hidden", hideSound);
+            $("peek").classList.toggle("hidden", !answering || noCheck);
+            $("hint").classList.toggle("hidden", !answering || isPick());
+            $("main").classList.toggle("hidden", mode === "rush" || (answering && noCheck));
+            $("main").textContent = phase === "study" ? "Hide word and type" : answering ? "Check ✔" : retry ? "Try again ↻" : "Next ➜";
+            $("hearts").textContent = mode === "rush" ? `⏱ ${time}s` : isStudy() ? "📖" :
+                mode === "hang" ? `🔋 ${energy} ❤️ ${lives}` : "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+            $("count").textContent = mode === "rush" ? `🔥 ${streak}` : `${Math.min(i + 1, list.length)}/${list.length} 🔥${streak}`;
+            $("score").textContent = `⭐ ${score}`;
+            $("progress").style.width = mode === "rush" ? `${time / 60 * 100}%` :
+                `${(i + (phase === "result" && !retry ? 1 : 0)) / list.length * 100}%`;
+        }
+
+        function colourWord(right, guess) {
+            const a = right.toLowerCase(), b = guess;
+            const t = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+            for (let x = a.length - 1; x >= 0; x--)
+                for (let y = b.length - 1; y >= 0; y--)
+                    t[x][y] = a[x] === b[y] ? t[x + 1][y + 1] + 1 : Math.max(t[x + 1][y], t[x][y + 1]);
+            const box = document.createElement("div");
+            box.className = "word";
+            let y = 0;
+            for (let x = 0; x < a.length; x++) {
+                while (y < b.length && a[x] !== b[y] && t[x][y + 1] >= t[x + 1][y]) y++;
+                const s = document.createElement("span");
+                s.textContent = right[x];
+                if (y < b.length && a[x] === b[y]) y++;
+                else s.className = "miss";
+                box.append(s);
+            }
+            return box;
+        }
+
+        function judge(guess, picked) {
+            if (phase !== "answer" || !guess) return;
+            clearTimeout(timer);
+            phase = "result";
+            const word = current.word;
+            const ok = guess.toLowerCase() === word.toLowerCase();
+            beep(ok);
+            data.tries++;
+            if (ok) {
+                data.right++;
+                const today = new Date().toDateString();
+                if (data.last !== today) {
+                    data.days = data.last === new Date(Date.now() - 864e5).toDateString() ? data.days + 1 : 1;
+                    data.last = today;
+                }
+                if (!failed) {
+                    correct++;
+                    streak++;
+                    score += 10 + Math.min(streak - 1, 5) * 2;
+                    data.xp += 10;
+                    if (mistakes[word] && --mistakes[word] <= 0) delete mistakes[word];
+                }
+                $("feedback").textContent = "✅ ACCESS GRANTED! Correct.";
+                sparks();
+            } else {
+                failed = true;
+                streak = 0;
+                mistakes[word] = 2;
+                if (isStudy()) retry = true;
+                else if (mode !== "rush") lives--;
+                $("feedback").replaceChildren("❌ Look carefully:", colourWord(word, guess.toLowerCase()));
+                navigator.vibrate?.(120);
+                $("board").classList.remove("shake");
+                void $("board").offsetWidth;
+                $("board").classList.add("shake");
+            }
+            if (isPick()) {
+                [...$("options").children].forEach(b => {
+                    if (b.textContent === word) b.classList.add("right");
+                    else if (b === picked) b.classList.add("wrong");
+                    else b.disabled = true;
+                });
+            }
+            store("sq_mistakes", mistakes);
+            store("sq_data", data);
+            $("puzzle").textContent = word;
+            showHindi(current);
+            draw();
+            if (mode === "rush") timer = setTimeout(() => { i++; newWord(); }, ok ? 1500 : 2500);
+        }
+
+        function mainAction() {
+            if (mode === "rush") return;
+            if (phase === "study") {
+                phase = "answer";
+                $("puzzle").textContent = "Now spell it";
+                draw();
+            } else if (phase === "answer") {
+                if (!isPick() && mode !== "hang") judge(typed);
+            } else if (retry) attempt();
+            else { i++; newWord(); }
+        }
+
+        function press(key) {
+            if (phase !== "answer" || isPick()) return;
+            if (mode === "hang") {
+                const w = current.word.toLowerCase();
+                if (key === "⌫" || guessed.has(key)) return;
+                guessed.add(key);
+                if (!w.includes(key)) { energy--; beep(false); }
+                $("puzzle").textContent = puzzle();
+                if ([...w].every(c => guessed.has(c))) return judge(w);
+                if (energy === 0) return judge("-");
+            } else if (mode === "tap") {
+                if (key !== "⌫" || !used.length) return;
+                used.pop().disabled = false;
+                typed = typed.slice(0, -1);
+            } else if (key === "⌫") typed = typed.slice(0, -1);
+            else if (typed.length < 20) typed += key;
+            draw();
+        }
+
+        function finish() {
+            stop();
+            let record = false;
+            if (mode === "rush" && score > rushBest) { rushBest = score; store("sq_rush", score); record = true; }
+            if (mode !== "rush" && !isStudy() && score > best) { best = score; store("sq_best", score); record = true; }
+            $("endTitle").textContent = lives === 0 ? "GAME OVER" : "MISSION DONE";
+            $("endText").textContent = `${correct} words correct on first try. Score: ${score}.` + (record ? " New record! 🏆" : "");
+            show("end");
+            if (lives) sparks();
+        }
+
+        function sparks() {
+            for (let n = 0; n < 30; n++) {
+                const s = document.createElement("i");
+                const colour = ["#ffb347", "#ff2e88", "#5dffb0"][n % 3];
+                s.className = "spark";
+                s.style.cssText = `left:${Math.random() * 100}vw;background:${colour};box-shadow:0 0 8px ${colour};animation-delay:${Math.random() * 0.3}s`;
+                document.body.append(s);
+                setTimeout(() => s.remove(), 2100);
+            }
+        }
+
+        ["qwertyuiop", "asdfghjkl", "zxcvbnm⌫"].forEach(letters => {
+            const row = document.createElement("div");
+            row.className = "row";
+            [...letters].forEach(k => {
+                const b = button(k, () => press(k));
+                if (k === "⌫") b.className = "back-key";
+                row.append(b);
+            });
+            $("keys").append(row);
+        });
+
+        Object.entries(MODES).forEach(([key, [icon, name, info]]) => {
+            const b = button("", () => start(key));
+            b.className = "tile panel";
+            b.innerHTML = `<span class="tile-icon">${icon}</span><span class="tile-meta"><strong>${name}</strong><small>${info}</small></span>`;
+            $("menu").append(b);
+        });
+
+        document.querySelectorAll("[data-level]").forEach(b => b.onclick = () => {
+            level = b.dataset.level;
+            document.querySelectorAll("[data-level]").forEach(x => x.classList.toggle("on", x === b));
+            if (level !== "mine") fetchWords(level).catch(() => { });
+        });
+
+        document.addEventListener("keydown", e => {
+            if ($("game").classList.contains("hidden") || e.ctrlKey || e.metaKey) return;
+            if (e.key === "Enter") { e.preventDefault(); mainAction(); }
+            else if (mode === "tap") {
+                if (e.key === "Backspace") press("⌫");
+                else[...$("options").children].find(b => !b.disabled && b.textContent === e.key.toLowerCase())?.click();
+            } else if (e.key === "Backspace") press("⌫");
+            else if (/^[a-z]$/i.test(e.key)) press(e.key.toLowerCase());
+        });
+
+        $("main").onclick = mainAction;
+        $("hear").onclick = () => speak();
+        $("slow").onclick = () => speak(0.4);
+        $("quit").onclick = () => { stop(); show("home"); };
+        $("again").onclick = () => show("home");
+        $("replay").onclick = () => start(mode, onlyMistakes && Object.keys(mistakes).length > 0);
+        $("review").onclick = () => start("practice", true);
+        $("sound").onclick = () => { data.sound = !data.sound; store("sq_data", data); show("home"); };
+        $("custom").value = data.custom;
+        $("saveWords").onclick = () => {
+            data.custom = $("custom").value;
+            store("sq_data", data);
+            $("saved").textContent = `✅ ${myWords().length} words ready. Choose "Mine".`;
+        };
+
+        $("peek").onclick = () => {
+            const before = $("puzzle").textContent;
+            score = Math.max(0, score - 5);
+            draw();
+            $("puzzle").textContent = current.word;
+            $("peek").classList.add("hidden");
+            timer = setTimeout(() => $("puzzle").textContent = before, 1500);
+        };
+
+        $("hint").onclick = () => {
+            const w = current.word.toLowerCase();
+            if (mode === "hang") {
+                const left = [...new Set(w)].filter(c => !guessed.has(c));
+                if (left.length < 2) return;
+                score = Math.max(0, score - 3);
+                return press(left[0]);
+            }
+            if (hints >= w.length - 1) return;
+            hints++;
+            score = Math.max(0, score - 3);
+            if (mode === "tap") {
+                while (used.length) press("⌫");
+                [...w.slice(0, hints)].forEach(c =>
+                    [...$("options").children].find(b => !b.disabled && b.textContent === c).click());
+            } else typed = w.slice(0, hints);
+            draw();
+        };
+
+        // ===== Dynamic words from Datamuse API (all levels including Latest) =====
+        const TOPICS = {
+            easy: ["animal", "food", "school", "home", "family", "nature", "weather", "music", "sport", "color"],
+            medium: ["science", "space", "travel", "health", "city", "ocean", "art", "work", "feeling", "history"],
+            hard: ["philosophy", "economy", "astronomy", "biology", "architecture", "psychology", "literature", "politics"],
+            new: ["internet", "social media", "artificial intelligence", "cryptocurrency", "streaming", "smartphone", "cybersecurity", "gaming", "meme", "climate"]
+        };
+        const RULES = {
+            easy: { len: [4, 6], freq: [15, 1e9] },
+            medium: { len: [6, 9], freq: [3, 50] },
+            hard: { len: [8, 14], freq: [0.3, 12] },
+            new: { len: [4, 15], freq: [0, 1e9] }
+        };
+        const online = load("sq_online", { easy: [], medium: [], hard: [], new: [] });
+        for (const l in RULES) {
+            if (Array.isArray(online[l])) WORDS[l].push(...online[l]);
+        }
+
+        async function fetchWords(l) {
+            const topic = shuffle(TOPICS[l])[0];
+            const res = await fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(topic)}&md=dpf&max=500`);
+            if (!res.ok) return;
+            const have = new Set(WORDS[l].map(s => s.split("|")[0].toLowerCase()));
+            const { len, freq } = RULES[l];
+            const fresh = shuffle(await res.json()).filter(({ word, defs, tags = [] }) => {
+                const f = Number(tags.find(t => t.startsWith("f:"))?.slice(2) || 0);
+                return /^[a-z]+$/.test(word) && defs && !tags.includes("prop") && !have.has(word) &&
+                    word.length >= len[0] && word.length <= len[1] && f >= freq[0] && f <= freq[1];
+            }).slice(0, 25).map(({ word, defs }) => {
+                const meaning = defs[0].split("\t")[1].replace(/\|/g, "").replace(new RegExp(word, "gi"), "___");
+                return [word, meaning, ...fakes(word)].join("|");
+            });
+            WORDS[l].push(...fresh);
+            online[l] = [...(online[l] || []), ...fresh].slice(-300);
+            store("sq_online", online);
+        }
+        Object.keys(RULES).forEach(l => fetchWords(l).catch(() => { }));
+
+        // ===== Dynamic Latest Words & Slang from Urban Dictionary API (fallback: Datamuse) =====
+        const cleanUD = s => String(s || "").replace(/[\[\]]/g, "").trim();
+        SLANG = load("sq_slang", []);
+        slangView = [...SLANG];
+
+        async function fetchSlang(query = "") {
+            if (slangBusy) return;
+            slangBusy = true;
+            renderSlang("Loading from API...");
+            try {
+                let items = [];
+                const url = query
+                    ? `https://api.urbandictionary.com/v0/define?term=${encodeURIComponent(query)}`
+                    : `https://api.urbandictionary.com/v0/words_of_the_day`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const json = await res.json();
+                    items = (json.list || []).map(x => ({
+                        term: cleanUD(x.word),
+                        meaning: cleanUD(x.definition).slice(0, 180),
+                        ex: cleanUD(x.example).slice(0, 140)
+                    })).filter(x => x.term && x.meaning);
+                }
+                if (!items.length && !query) {
+                    const res2 = await fetch(`https://api.datamuse.com/words?ml=slang&md=d&max=40`);
+                    if (res2.ok) {
+                        const list2 = await res2.json();
+                        items = list2.filter(x => x.defs && x.defs.length).slice(0, 20).map(x => ({
+                            term: x.word,
+                            meaning: x.defs[0].split("\t")[1],
+                            ex: ""
+                        }));
+                    }
+                }
+                if (query) {
+                    slangView = items;
+                    renderSlang(items.length ? "" : `No API results for "${query}".`);
+                } else if (items.length) {
+                    SLANG = items;
+                    slangView = [...SLANG];
+                    store("sq_slang", SLANG);
+                    renderSlang();
+                } else {
+                    renderSlang("Could not load slang from API right now.");
+                }
+            } catch {
+                slangView = [...SLANG];
+                renderSlang(SLANG.length ? "" : "API unreachable. Check your internet and tap ↻.");
+            } finally {
+                slangBusy = false;
+            }
+        }
+
+        let slangTimer;
+        $("slangSearch").oninput = e => {
+            clearTimeout(slangTimer);
+            const q = e.target.value.trim();
+            if (!q) { slangView = [...SLANG]; renderSlang(); return; }
+            slangTimer = setTimeout(() => fetchSlang(q), 400);
+        };
+        $("slangRefresh").onclick = () => { $("slangSearch").value = ""; fetchSlang(); };
+        $("slangShuffle").onclick = () => { slangView = shuffle(slangView); renderSlang(); };
+
+        // Hindi meaning from the MyMemory API
+        const hindiCache = load("sq_hindi", {});
+
+        async function toHindi(text) {
+            if (hindiCache[text]) return hindiCache[text];
+            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|hi`);
+            const d = await res.json();
+            if (Number(d.responseStatus) !== 200) throw new Error("No translation");
+            hindiCache[text] = d.responseData.translatedText;
+            store("sq_hindi", hindiCache);
+            return hindiCache[text];
+        }
+
+        function showHindi({ word, meaning }) {
+            const line = document.createElement("p");
+            line.lang = "hi";
+            line.textContent = "हिंदी: …";
+            $("feedback").append(line);
+            const texts = meaning === "your word" ? [word] : [word, meaning];
+            Promise.all(texts.map(toHindi))
+                .then(([w, m]) => line.textContent = "हिंदी: " + w + (m ? " — " + m : ""))
+                .catch(() => line.textContent = "Hindi meaning not available right now.");
+        }
+
+        renderSlang();
+        fetchSlang();
+        show("home");
+    </script>
+</body>
+
+</html>
